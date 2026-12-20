@@ -1,0 +1,11 @@
+# Build products
+build/
+*.o
+*.bin
+*.map
+*.lbl
+
+# Editor and OS clutter
+.DS_Store
+*.swp
+*~
