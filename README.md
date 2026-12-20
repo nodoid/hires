@@ -3,29 +3,63 @@
 A 6502 assembler demo for the Oric-1 (48K) and Oric Atmos. It puts a
 240 x 96 HIRES picture above a 40-column text panel on one 50 Hz screen.
 
-The picture uses bold paper-colour bands, a blocky logo, a setting sun and a
-perspective grid. The text panel uses double-height characters, colour
-attributes and coloured badges. The aim is the feel of an Atari or Spectrum
-graphics screen combined with the clear text rows of a BBC Micro, using only
-what the Oric ULA can do.
+The picture has three switchable artwork themes: **SUNSET** (rainbow sky,
+`ORIC` logo, setting sun and perspective grid), **ORBIT** (ringed planet,
+rocket, flame and stars) and **TEST CARD** (colour bars with a large `TEST`
+logo). The text panel has double-height characters, colour attributes,
+coloured badges, a live theme name and a run/pause status. The aim is the feel
+of an Atari or Spectrum graphics screen combined with the clear text rows of
+a BBC Micro, using only what the Oric ULA can do.
 
 ![Oric Mixed Mode running in Oricutron](docs/screenshot.png)
+
+## Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| `SPACE` or `RIGHT` | Next artwork theme |
+| `LEFT` | Previous artwork theme |
+| `P` | Pause or resume the animation |
+| `Q` or `ESC` | Return to BASIC through the Oric reset vector |
+
+The keys are read directly by scanning the Oric keyboard matrix through the
+VIA and AY-3-8912. No ROM interrupt routine is used. The footer shows the
+current theme name, and the bottom row shows `RUNNING` or `PAUSED`.
 
 ## What it does
 
 - **HIRES area:** scanlines 0 to 95, 240 x 96 pixels, read from `$A000`.
-  It shows an original `ORIC` logo, rainbow sky bands, a small `MIXED MODE`
-  pixel caption, a setting sun, twinkling stars and a wireframe floor.
+  It can show three original themes:
+  - `SUNSET`: rainbow paper bands, white `ORIC` logo with a black shadow, a
+    setting sun with eight frames, twinkling stars and a wireframe floor.
+  - `ORBIT`: blue, magenta and black space, a striped ringed planet, a white
+    rocket, a four-frame exhaust flame and twinkling stars.
+  - `TEST CARD`: vertical colour bars at the top and bottom, a black centre
+    band, a large white `TEST` logo, a `TEST CARD` caption and twinkling
+    indicator dots.
 - **Text area:** scanlines 96 to 223, 40 x 16 characters, read from `$BD60`.
   It has a double-height title bar, a Spectrum-style attribute bar, coloured
-  `ATARI`, `SPECTRUM` and `BBC` tags, technical notes and a footer.
-- **Animation:** the sun has eight pre-shifted frames and 26 stars twinkle.
-  Only pixel bytes change, so the animation cannot create stray attributes.
-  A hardware-blinking cursor in the bottom row is driven by the ULA itself.
+  `ATARI`, `SPECTRUM` and `BBC` tags, technical notes, a controls line, a
+  footer with the theme name and a run/pause status row.
+- **Animation:** the sun has eight pre-shifted frames, the rocket flame has
+  four, the Test Card has no block animation, and each theme has its own
+  twinkling-star tables. Only pixel bytes change, so the animation cannot
+  create stray attributes. `P` freezes the animation and swaps the status
+  text to `PAUSED`. A hardware-blinking block in the bottom row is driven by
+  the ULA itself.
 - **Mixed mode:** two serial attributes in screen memory switch the ULA from
   HIRES to TEXT at the end of scanline 95, and back to HIRES at the bottom of
-  the frame. No raster interrupt is used. The CPU only initialises the screen
-  and then animates the HIRES area.
+  the frame. No raster interrupt is used. The CPU initialises the screen,
+  scans the keyboard and animates the HIRES area while the ULA does the split.
+- **Return to BASIC:** `Q` or `ESC` jumps through the reset vector (`$FFFC`).
+  The Oric cold-start routine then reinitialises the machine; this takes a few
+  seconds on Oricutron before the BASIC prompt appears.
+
+## More themes
+
+| SUNSET | ORBIT | TEST CARD |
+| --- | --- | --- |
+| ![SUNSET theme](docs/screenshot-sunset.png) | ![ORBIT theme](docs/screenshot-orbit.png) | ![TEST CARD theme](docs/screenshot-testcard.png) |
 
 ## Build
 
@@ -68,24 +102,24 @@ Connect the tape output to the cassette input, type `CLOAD""`, press RETURN,
 then start the tape. The file is a machine-code block with the autorun flag
 set, so it runs as soon as it has loaded.
 
-The program reads no keys. Press the Oric RESET button to return to BASIC
-(F4 in Oricutron).
+Use the keys in the table above. `Q` or `ESC` returns to BASIC; the machine
+runs its normal cold-start memory test first.
 
 ## Project layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/mixedmode.s` | All 6502 code: start-up, screen copies, split setup, animation loop. |
-| `src/hires_data.inc` | Generated 96 x 40 HIRES banner, including paper attributes and the `$1A` split byte. |
+| `src/mixedmode.s` | All 6502 code: start-up, screen copies, split setup, keyboard scan, theme switching and animation loop. |
+| `src/theme_defs.inc` | Generated constants: number of themes and theme-name length. |
+| `src/theme_data.inc` | Generated HIRES themes, animation frames, star tables, theme names and lookup tables. |
 | `src/text_panel.inc` | Generated 16 x 40 text panel template with serial attributes. |
-| `src/anim_data.inc`, `src/anim_defs.inc` | Generated sun frames, frame pointers and star tables. |
-| `tools/make_assets.py` | Creates the artwork and text panel as ca65 include files. |
+| `tools/make_assets.py` | Creates all three HIRES themes, animation data, star tables and the text panel as ca65 include files. |
 | `tools/mktap.py` | Wraps the linked binary in an autorunning Oric TAP image. |
 | `tools/check_build.py` | Checks the TAP header, load address and data length. |
 | `oric.cfg` | ld65 configuration: one CODE segment loaded at `$0500`. |
 | `Makefile` | Build, asset, check, dist and clean targets. |
-| `docs/TECHNICAL.md` | How the mixed-mode split, memory map, animation and TAP format work. |
-| `docs/screenshot.png` | Capture of the final TAP running in Oricutron. |
+| `docs/TECHNICAL.md` | How the mixed-mode split, keyboard scan, memory map, animation and TAP format work. |
+| `docs/screenshot*.png` | Captures of the final TAP running in Oricutron. |
 
 ## Author and licence
 

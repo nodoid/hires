@@ -9,7 +9,7 @@ NAME    ?= MIXEDMODE
 BUILD   := build
 SRC     := src
 TARGET  := $(BUILD)/mixedmode
-INCS    := $(SRC)/hires_data.inc $(SRC)/anim_data.inc $(SRC)/anim_defs.inc $(SRC)/text_panel.inc
+INCS    := $(SRC)/theme_defs.inc $(SRC)/theme_data.inc $(SRC)/text_panel.inc
 
 .PHONY: all assets clean check dist
 
