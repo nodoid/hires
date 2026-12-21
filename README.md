@@ -76,6 +76,8 @@ make            # assemble and wrap the program: build/mixedmode.tap
 make check      # check the TAP header, addresses and length
 make dist       # copy the TAP to dist/mixedmode.tap
 make assets     # regenerate the artwork includes in src/
+make lib        # build the standalone library at $5000
+make examples   # build the C and assembly examples
 make clean      # remove build/
 ```
 
@@ -117,8 +119,16 @@ runs its normal cold-start memory test first.
 | `tools/mktap.py` | Wraps the linked binary in an autorunning Oric TAP image. |
 | `tools/check_build.py` | Checks the TAP header, load address and data length. |
 | `oric.cfg` | ld65 configuration: one CODE segment loaded at `$0500`. |
-| `Makefile` | Build, asset, check, dist and clean targets. |
+| `lib/mixedmode_lib.s` | Standalone mixed-mode library at `$5000`; callable from BASIC, C and assembly. |
+| `lib/mixedmode_lib.cfg` | ld65 configuration for the library. |
+| `include/mixedmode_lib.inc` | ca65 fixed API addresses for the library. |
+| `include/mixedmode_lib.h` | C fixed API addresses for the library. |
+| `examples/basic_example.bas` | BASIC example that changes the two heights. |
+| `examples/c_example.c` | C example that changes the two heights. |
+| `examples/asm_example.s` | 6502 assembly example that changes the two heights. |
+| `Makefile` | Build, asset, check, dist, lib, examples and clean targets. |
 | `docs/TECHNICAL.md` | How the mixed-mode split, keyboard scan, memory map, animation and TAP format work. |
+| `docs/LIBRARY.md` | Standalone library API and use from BASIC, C and assembly. |
 | `docs/screenshot*.png` | Captures of the final TAP running in Oricutron. |
 
 ## Author and licence

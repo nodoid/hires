@@ -17,6 +17,8 @@ def main():
     ap.add_argument("--name", default="MIXEDMODE", help="tape file name")
     ap.add_argument("--start", type=lambda s: int(s, 0), default=0x0500,
                     help="load and execution address (default 0x0500)")
+    ap.add_argument("--no-autorun", action="store_true",
+                    help="clear the autorun flag (load only, return to BASIC)")
     args = ap.parse_args()
 
     data = args.binary.read_bytes()
@@ -32,7 +34,7 @@ def main():
     header = bytes([
         0x00, 0x00,
         0x80,                                   # machine code
-        0xC7,                                   # autorun
+        0x00 if args.no_autorun else 0xC7,      # autorun flag
         (end >> 8) & 0xFF, end & 0xFF,          # end address
         (args.start >> 8) & 0xFF, args.start & 0xFF,  # start address
         0x00,
